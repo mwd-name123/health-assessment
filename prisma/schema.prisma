@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  female
+  male
+  other
+}
+
+enum Goal {
+  lose_weight
+  maintain_weight
+  gain_weight
+}
+
+enum AssessmentStep {
+  profile
+  body
+  activity
+  submit
+}
+
+enum AssessmentStatus {
+  draft
+  completed
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  createdAt    DateTime      @default(now())
+  sessions     Session[]
+  assessment   Assessment?
+  subscription Subscription?
+}
+
+model Session {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  tokenDigest String   @unique
+  expiresAt   DateTime
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Assessment {
+  id             String           @id @default(uuid()) @db.Uuid
+  userId         String           @unique @db.Uuid
+  gender         Gender?
+  goal           Goal?
+  age            Int?
+  heightCm       Decimal?         @db.Decimal(5, 2)
+  weightKg       Decimal?         @db.Decimal(5, 2)
+  targetWeightKg Decimal?         @db.Decimal(5, 2)
+  activityLevel  String?
+  currentStep    AssessmentStep   @default(profile)
+  status         AssessmentStatus @default(draft)
+  version        Int              @default(0)
+  updatedAt      DateTime         @updatedAt
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  result         AssessmentResult?
+}
+
+model AssessmentResult {
+  assessmentId      String     @id @db.Uuid
+  inputSnapshot     Json
+  algorithmVersion  String
+  bmi               Decimal    @db.Decimal(6, 2)
+  suggestedCalories Int
+  targetDate        DateTime?  @db.Date
+  curve             Json
+  assessment        Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  userId      String    @id @db.Uuid
+  active      Boolean   @default(false)
+  activatedAt DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

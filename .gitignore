@@ -1,0 +1,11 @@
+/node_modules/
+/.next/
+/src/generated/
+/playwright-report/
+/test-results/
+/.local/
+/.env*
+!/.env.example
+*.tsbuildinfo
+/next-env.d.ts
+/assessment.cookies
