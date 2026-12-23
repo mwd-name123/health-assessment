@@ -1,5 +1,7 @@
 # 健康测评
 
+[![CI](https://github.com/mwd-name123/health-assessment/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mwd-name123/health-assessment/actions/workflows/ci.yml)
+
 评审请参阅[交付说明](docs/评审交付.md)，其中汇总了演示地址、会员会话使用方式、数据库关系、测试和 AI 协作复盘。
 
 项目支持匿名会话、三步草稿保存与恢复。提交后返回免费 BMI，模拟支付后解锁建议摄入量、目标预测日期和体重预测曲线。同一浏览器刷新或重开时，服务端会按数据库里的订阅状态返回已保存结果。
@@ -98,6 +100,8 @@ curl.exe -b assessment.cookies http://localhost:3000/api/assessments/current
 
 ## 测试
 
+GitHub Actions 在每次推送或 PR 更新时运行 `npm test`、`npm run typecheck` 和 `npm run build`。每次运行都会启动独立的 PostgreSQL 服务，测试启动时自动应用迁移。
+
 `npm test` 启动独立的 Next.js 测试进程，应用迁移到 `TEST_DATABASE_URL` 并运行 Playwright。测试会写入测试数据库。
 
 ```powershell
@@ -123,7 +127,6 @@ npm.cmd test
 | 真实支付、退款和第三方支付回调 | `/pay` 是演示接口，项目当前没有接入支付商。测试覆盖了模拟开通和幂等。 |
 | Firefox、Safari 和真机浏览器矩阵 | 当前自动化使用 Chromium 和模拟手机视口，先保障核心问卷与支付流程。跨浏览器和真机兼容性尚未逐一验证。 |
 | 大规模压测、数据库故障注入 | 当前并发测试针对版本竞争和支付重放。容量上限与故障恢复需要独立环境和负载模型。 |
-| GitHub Actions 自动执行 | 当前以本地一键测试和公网浏览器验收为准，CI 尚未接入。 |
 
 ## 公网验收
 
